@@ -1,10 +1,21 @@
 import {randomUUID} from "node:crypto";
-import {Book} from "#book";
+import {AddBook, Book} from "#book";
 
 const books: Book[] = []
 
 export function allBooks(): Book[] {
     return [...books];
+}
+
+export function addBook(data: AddBook): Book {
+    const id = randomUUID()
+    const book = {
+        id,
+        ...data
+    }
+    books.push(book)
+
+    return book
 }
 
 export function seedBooks() {
