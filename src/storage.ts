@@ -1,7 +1,7 @@
 import {randomUUID} from "node:crypto";
 import {AddBook, Book} from "#book";
-import {NewUser, toUser, UserWithPassword} from "#userWithPassword";
-import {genSalt, hashSync} from "bcryptjs";
+import {InvalidLoginError, Login, NewUser, toUser, User, UserWithPassword} from "#user";
+import {compareSync, genSalt, hashSync} from "bcryptjs";
 
 const books: Book[] = []
 
@@ -46,7 +46,7 @@ export function seedBooks() {
     }
 }
 
-export async function addUser(newUser: NewUser) {
+export async function addUser(newUser: NewUser): Promise<User> {
     // TODO: check if email is already registered
     const id = randomUUID()
     const salt = await genSalt(10);
@@ -61,4 +61,18 @@ export async function addUser(newUser: NewUser) {
     users.push(userWithPassword)
 
     return toUser(userWithPassword)
+}
+
+export function validateLogin(login: Login): User {
+    const userWithPassword = users.find(user => user.email === login.email)
+    if (!userWithPassword) {
+        throw new InvalidLoginError();
+    }
+
+    const isLoginValid = compareSync(login.password, userWithPassword.passwordHash);
+    if (!isLoginValid) {
+        throw new InvalidLoginError();
+    }
+
+    return toUser(userWithPassword);
 }

@@ -34,3 +34,17 @@ export type NewUser = InferOutput<typeof NewUserSchema>;
 export function parseNewUser(data: unknown) {
     return parse(NewUserSchema, data);
 }
+
+const LoginSchema = object({
+    email: string(),
+    password: string()
+})
+
+export type Login = InferOutput<typeof LoginSchema>;
+
+export function parseLogin(data: Login) {
+    return parse(LoginSchema, data);
+}
+
+export class InvalidLoginError extends Error {
+}
