@@ -1,7 +1,11 @@
 import {randomUUID} from "node:crypto";
 import {AddBook, Book} from "#book";
+import {NewUser, toUser, UserWithPassword} from "#userWithPassword";
+import {genSalt, hashSync} from "bcryptjs";
 
 const books: Book[] = []
+
+const users: UserWithPassword[] = []
 
 export function allBooks(): Book[] {
     return [...books];
@@ -40,4 +44,21 @@ export function seedBooks() {
     for (const book of seedBooks) {
         books.push(book);
     }
+}
+
+export async function addUser(newUser: NewUser) {
+    // TODO: check if email is already registered
+    const id = randomUUID()
+    const salt = await genSalt(10);
+    const passwordHash = hashSync(newUser.password, salt);
+
+    const userWithPassword = {
+        id,
+        email: newUser.email,
+        passwordHash,
+    }
+
+    users.push(userWithPassword)
+
+    return toUser(userWithPassword)
 }
