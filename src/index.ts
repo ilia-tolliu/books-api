@@ -14,10 +14,10 @@ app.get("/", (_req, res) => {
     console.log("Response sent");
 });
 
-app.get("/api/books", getBooks)
-app.post("/api/books", postBook)
+app.get("/simple-api/books", getBooks)
+app.post("/simple-api/anonymous/books", postBook)
 
-app.use("/api-docs", swaggerUI.serve, swaggerUI.setup(openApiSpec));
+app.use("/", swaggerUI.serve, swaggerUI.setup(openApiSpec));
 
 app.listen(port, () => {
     console.log(`App listening on port ${port}`);
